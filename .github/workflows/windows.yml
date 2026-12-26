@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -46,9 +47,8 @@ jobs:
         with:
           name: OpenFilm-Windows-x64-checked
           path: dist/
-  publish:
+  update-release-notes:
     if: github.event_name == 'push'
-    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -56,11 +56,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: OpenFilm-Windows-x64-checked
-          path: dist
-      - env:
+      - name: Update the existing 1.0 release description
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v1.0.0 --latest --target "$GITHUB_SHA" --title "OpenFilm 135i 1.0" --notes-file releases/v1.0.0.md dist/*.zip dist/SHA256SUMS.txt
+        run: gh release edit v1.0.0 --notes-file releases/v1.0.0.md
